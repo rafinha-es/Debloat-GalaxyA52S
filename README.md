@@ -1,15 +1,16 @@
-# Celular Android mais limpo, privado e leve
+# Debloat e Diagnóstico — Samsung Galaxy A52s 5G (por ADB, sem root)
 
-Guia e prompt para diagnosticar e limpar um celular Android pelo computador, sem root. O projeto procura sinais de vírus e de rastreamento, explica por que os anúncios "seguem" você mesmo no modo anônimo, mede a saúde da bateria, remove o excesso de software de fábrica por ADB e confere o resultado com medidas antes e depois.
+Guia, prompt e resultados reais para diagnosticar e limpar um celular Android pelo computador, sem root. O projeto procura sinais de apps abusivos e de rastreamento, explica por que os anúncios "seguem" você mesmo no modo anônimo, mede a saúde da bateria e a pressão de memória, remove o excesso de software de fábrica por ADB e confere o resultado com medidas antes e depois.
 
-Foi feito e testado em um **Samsung Galaxy S22 (SM-S901E)** com Android 16, One UI 8.0 e Snapdragon 8 Gen 1, em outubro de 2026. Em outros modelos, use o [prompt com varredura](#usar-com-um-agente-de-ia) e adapte o que for diferente.
+Aplicado e documentado aqui em um **Samsung Galaxy A52s 5G (SM-A528B)** com Android 14, One UI 6.1 e Snapdragon 778G, em dezembro de 2026.
 
-Inspirado em [cavaleiro-ai/Tirando-defeito-programado-dos-tablets](https://github.com/cavaleiro-ai/Tirando-defeito-programado-dos-tablets), que faz o mesmo para tablets voltados a jogos. Este projeto troca o foco: **segurança, privacidade, armazenamento, câmera e bateria** em um celular de uso diário, com chip, conta Google e conta Samsung.
+> **Créditos:** este repositório foi clonado e adaptado a partir de [**Aka-Weiss/Tirando-defeito-programado-do-celular**](https://github.com/Aka-Weiss/Tirando-defeito-programado-do-celular) (criado por **Weslei Martins** e originalmente testado em um Samsung Galaxy S22), por sua vez inspirado em [cavaleiro-ai/Tirando-defeito-programado-dos-tablets](https://github.com/cavaleiro-ai/Tirando-defeito-programado-dos-tablets). Os arquivos de referência do S22 foram mantidos ao lado dos novos resultados do Galaxy A52s.
 
 ## Conteúdo
 
-- [Resultados medidos](#resultados-medidos)
-- [O que a varredura encontrou](#o-que-a-varredura-encontrou)
+- [Resultados medidos no Galaxy A52s 5G](#resultados-medidos-no-galaxy-a52s-5g)
+- [O que a varredura encontrou no A52s](#o-que-a-varredura-encontrou-no-a52s)
+- [Diferenças entre Galaxy A52s (One UI 6.1) e Galaxy S22 (One UI 8.0)](#diferenças-entre-galaxy-a52s-one-ui-61-e-galaxy-s22-one-ui-80)
 - [Por que os anúncios seguem você no modo anônimo](#por-que-os-anúncios-seguem-você-no-modo-anônimo)
 - [Por que a lista de um tablet não serve para um celular](#por-que-a-lista-de-um-tablet-não-serve-para-um-celular)
 - [O que há no repositório](#o-que-há-no-repositório)
@@ -19,134 +20,140 @@ Inspirado em [cavaleiro-ai/Tirando-defeito-programado-dos-tablets](https://githu
 - [Usar com um agente de IA](#usar-com-um-agente-de-ia)
 - [Problemas comuns](#problemas-comuns)
 - [Limites](#limites)
-- [Fontes](#fontes)
-- [Licença](#licença)
+- [Fontes e créditos](#fontes-e-créditos)
+- [Licença (MIT)](#licença-mit)
 
-## Resultados medidos
+## Resultados medidos no Galaxy A52s 5G
 
-Medidas feitas pelo ADB, com o celular parado. O "depois" foi medido 2 minutos após reiniciar.
+Medidas feitas pelo ADB com o celular em repouso. O "Depois" foi medido 2 minutos após reiniciar.
 
 | Medida | Antes | Depois |
 | --- | --- | --- |
-| Apps ativos | 513 | 478 |
-| Espaço livre | 81 GB | 98 GB (103 GB no fim do dia) |
-| RAM disponível | 2,87 GB | 3,47 GB |
-| Abrir Configurações (3 vezes) | 425 / 353 / 280 ms | 613 / 183 / 278 ms |
-| DNS com bloqueio de anúncios | configurado, mas inativo | ativo e validado |
-| Busca de Wi-Fi e Bluetooth em segundo plano | ligada | desligada |
+| Apps ativos (`--user 0`) | 489 | **449** (-40 pacotes) |
+| Espaço livre (`df -h /data`) | 22 GB (79% usado) | **30 GB (73% usado, +7,12 GiB)** |
+| `Data-Free` (`dumpsys diskstats`) | 23.584.208 KB (21%) | **31.050.896 KB (27%)** |
+| RAM disponível (`MemAvailable`) | 1,56 GiB | **2,24 GiB** (+711 MB) |
+| Swap ocupado (RAM Plus) | 2,22 GiB | **1,23 GiB** (-0,99 GiB) |
+| Abrir Configurações (3 vezes) | 804 / 347 / 389 ms *(379 / 323 / 310 ms na varredura)* | **454 / 429 / 335 ms** |
+| DNS com bloqueio de anúncios | inativo (`opportunistic`) | **ativo e validado (`dns.adguard-dns.com`)** |
+| Busca de Wi-Fi e Bluetooth em segundo plano | ligada | **desligada** |
 
-O ganho mais sólido é o **espaço livre**: 15,8 GB vieram só da limpeza de cache. A RAM sobe naturalmente logo depois de reiniciar, então parte desse ganho é do reinício. A primeira abertura de um app depois de reiniciar é sempre mais lenta (613 ms). Não houve benchmark, então este projeto não promete um percentual de velocidade.
+O ganho imediato mais concreto é o **espaço livre (+7,12 GiB / +7,47 GB)**, vindo da limpeza de cache (`pm trim-caches`) e da remoção de pastas órfãs de um app antigo. A RAM livre sobe naturalmente logo depois de reiniciar (e a primeira abertura de apps após o boot tende a ser mais lenta com caches frios), então este projeto não promete percentuais milagrosos de velocidade sem observação no uso diário.
 
-Situação de cada parte:
+Situação de cada etapa no A52s:
 
 | Parte | Situação | Evidência |
 | --- | --- | --- |
-| Varredura de segurança | Funciona | Rodou de ponta a ponta no S22 |
-| Remoção de 38 pacotes | Funciona | Tela inicial respondeu depois de cada grupo; celular reiniciou normalmente |
-| DNS privado AdGuard | Funciona | Validado pelo Android e com internet ativa |
-| Compilação dos apps | Funciona | `compile -m speed-profile -a` em 4 minutos, sem erro |
-| Ligação, SMS, câmera, Quick Share após as remoções | Não testado pelo ADB | Testar no uso |
-| Efeito sobre anúncios | Não medido | Precisa de alguns dias de observação |
-| Dreno da bateria com a tela apagada | Não medido | |
-| Pasta Segura | Fora do alcance | O ADB não tem acesso a ela |
+| Varredura de segurança e consumo | Funciona | Rodou de ponta a ponta no SM-A528B |
+| Remoção de 40 pacotes em 4 grupos | Funciona | Tela inicial respondeu após cada grupo; reiniciou normalmente |
+| DNS privado AdGuard | Funciona | Validado em `dumpsys connectivity` e testado com `ping` pós-boot |
+| Compilação ART dos apps | Funciona | `cmd package compile -m speed-profile -a` em 147,5 s, sem erro |
+| Ligação, SMS, câmera, Quick Share e Android Auto | Teste manual | Devem ser conferidos no uso |
+| Redução de anúncios e folga de RAM ao longo dos dias | Observação | Requer alguns dias de uso normal |
+| Pasta Segura | Fora do alcance | O ADB não tem acesso ao usuário 150 |
 
-## O que a varredura encontrou
+## O que a varredura encontrou no A52s
 
-O sistema estava **original e íntegro**: bootloader travado, inicialização verificada "green", Knox nunca violado. Não havia proxy, VPN, serviço de acessibilidade nem administrador de dispositivo estranho. Isso torna improvável um vírus "dentro" do Android. O que apareceu estava em apps, permissões e configurações:
+O sistema estava **original e íntegro**: bootloader travado, inicialização verificada `green`, Knox intacto (`warranty_bit=0`) e nenhum gerenciador corporativo (`Device Owner`). Todos os 78 apps de terceiros vieram da Play Store ou da Galaxy Store, sem proxy, sem VPN e sem leitor de notificações desconhecido. A causa principal da lentidão era **pressão de memória** em um aparelho de 6 GB de RAM:
 
 | Achado | Gravidade | O que foi feito |
 | --- | --- | --- |
-| DNS da AdGuard configurado, mas com o modo em "Automático", ou seja, sem bloquear nada | Atenção | Modo trocado para nome do host `dns.adguard-dns.com` |
-| App de "recuperar mensagens apagadas" com acesso a **todas as notificações**, inclusive códigos de banco | Grave | Removido |
-| 9 extensões de um leitor de mangá instaladas fora da loja, sem o app principal | Atenção | Removidas |
-| APK de 103 MB baixado pelo navegador fora da loja, e navegador com permissão para instalar apps | Atenção | APK apagado; permissão de instalar apps tirada do Chrome e do Brave |
-| Pasta de um app conhecido por fraude de anúncios, já desinstalado | Informativo | Pasta apagada |
-| Serviços de fábrica da Meta, personalização e telemetria da Samsung | Atenção | Removidos |
-| Bateria com saúde de **85%**, temperatura máxima registrada de **63,7 °C** e proteção da bateria desligada | Atenção | Proteção ligada pelo usuário; troca ainda não é necessária |
-| 16,8 GB de cache | Informativo | Limpo com `pm trim-caches` |
+| **Falta de RAM:** só 1,56 GiB livres e **2,22 GiB em swap** (RAM Plus), com `kswapd0` ativo em repouso | Atenção | Removidos serviços pré-instalados pesados que rodavam sem uso (`smartsuggestions` com 111 MB, `rubin.app` com 61 MB e `dti.samsung` com 31 MB) |
+| **Patch de segurança de 15 meses (`2025-09-01`)** | Atenção | Fim de suporte oficial do A52s; redobrada a atenção em permissões e DNS |
+| **App de controle de tempo de tela (`StayFree`)** com acessibilidade e sobreposição (124 MB RAM) | Atenção | Reconhecido e mantido pelo dono para avaliar primeiro o ganho das demais mudanças |
+| **App de operadora (`com.nvt.cs` — Minha Claro)** com sobreposição e registro de chamadas | Atenção | Identificado antes de remover; app mantido, mas permissão de sobreposição revogada |
+| **Opera, Chrome e WhatsApp com permissão para instalar APKs** | Atenção | Permissão `REQUEST_INSTALL_PACKAGES` revogada (`deny`) |
+| **DNS privado sem bloqueio** e buscas contínuas de Wi-Fi/BLE ligadas | Atenção | Ativado `dns.adguard-dns.com` (`hostname`) e desligados os scans em 2º plano |
+| **Digital Turbine (`com.dti.samsung`), serviços Meta, Microsoft, Bixby Voice, Painéis Edge e 11 vozes TTS estrangeiras** | Atenção | Removidos com `--user 0` após revisão item por item |
+| **Bateria com saúde estimada (`mSavedBatteryBsoh`) de 86,1%**, temp. máxima histórica de 50,9 °C e proteção desligada | Informativo | Recomendado ligar a Proteção da bateria nas Configurações |
+| **5,75 GB de cache** + 510 MB de pastas órfãs de software já desinstalado (contendo 227 `.jpg` e 1 `.exe`) | Informativo | Cache limpo; conteúdo das pastas listado e apagado somente após confirmação expressa |
 
-Sobre as fotos piores: não havia erro de câmera no registro do sistema. O app Câmera foi atualizado junto com o One UI 8, o que pode ter mudado o processamento de imagem. Calor e bateria desgastada também reduzem o desempenho da câmera. Nenhuma das hipóteses foi provada.
+## Diferenças entre Galaxy A52s (One UI 6.1) e Galaxy S22 (One UI 8.0)
+
+Comparando com o estudo original feito no Galaxy S22 em [Aka-Weiss/Tirando-defeito-programado-do-celular](https://github.com/Aka-Weiss/Tirando-defeito-programado-do-celular):
+
+1. **Saúde da bateria no `dumpsys battery`:** no A52s, `mSavedBatteryAsoc` apareceu fixo em `100`, enquanto o indicador real veio em `mSavedBatteryBsoh: 86.131` (86,1%).
+2. **Pacotes do One UI 6.1 ausentes no One UI 8.0:** pacotes como `com.samsung.android.app.settings.bixby`, `com.samsung.android.app.appsedge` e `com.samsung.android.app.cocktailbarservice` ainda existem e vêm ativos no A52s.
+3. **`cocktailbarservice` mantido no One UI 6.1:** além dos painéis laterais, esse serviço participa da **Iluminação Edge** de notificações no One UI 6.1; por segurança, removeram-se apenas os painéis (`appsedge`, `taskedge`, `clipboardedge`, `peoplestripe`) e desligou-se `edge_enable`.
+4. **Digital Turbine (`com.dti.samsung`):** presente e ativo em segundo plano na linha Galaxy A, ocupando RAM para sugerir/instalar apps patrocinados.
+5. **Reconexão USB pós-boot:** ao rodar `adb reboot`, o One UI 6.1 bloqueia a enumeração de dados USB até que o usuário digite o PIN na tela pela primeira vez.
 
 ## Por que os anúncios seguem você no modo anônimo
 
 O modo anônimo apaga histórico e cookies **do aparelho** quando você fecha a aba. Ele não impede:
 
-- **Login na conta Google** ou pesquisa no Google dentro da aba anônima. A pesquisa fica registrada na conta.
-- **Personalização por conta.** O ID de publicidade do Google e o perfil da Samsung ligam o que você faz em apps aos anúncios.
-- **IP.** Sites e anunciantes reconhecem a sua internet pelo IP. Um DNS com bloqueio reduz rastreadores, mas não esconde o IP. Para isso é preciso VPN.
-- **Apps que rastreiam bastante.** Lojas e redes sociais costumam carregar vários SDKs de anúncio.
-- **Proxy, VPN, certificado instalado ou app com acessibilidade.** Esses conseguem ver o tráfego. A varredura confere cada um.
+- **Login na conta Google** ou pesquisa logada dentro da aba anônima.
+- **Personalização por conta:** o ID de publicidade do Google e o perfil de personalização do fabricante ligam o uso de apps aos anúncios.
+- **Endereço IP:** sites e redes de anúncios reconhecem a sua conexão pelo IP. O DNS com bloqueio reduz rastreadores, mas não esconde o IP (para isso é preciso VPN).
+- **SDKs de rastreamento dentro de apps** de compras e redes sociais.
+- **Proxy, VPN, certificado de usuário instalado ou app com acessibilidade**, todos verificados durante a varredura.
 
 ## Por que a lista de um tablet não serve para um celular
 
-A lista do projeto original foi feita para um tablet **sem chip e sem conta Google**. No S22, quase metade dos pacotes dela nem existe mais no One UI 8, e vários são necessários:
+Listas prontas feitas para tablets sem chip ou sem conta Google quebram funções essenciais de um celular de uso diário:
 
 | Pacote | Por que fica no celular |
 | --- | --- |
-| `com.samsung.android.messaging` | É o app de SMS padrão |
-| `scloud`, `mobileservice` | Conta Samsung, backup e Samsung Wallet |
-| `scs` | Busca e recursos de IA do One UI 8 |
-| `knox.attestation`, `knox.app.networkfilter`, `knox.analytics.uploader` | Wallet, Samsung Pass e apps de banco verificam a segurança do aparelho pelo Knox |
+| `com.google.android.apps.messaging` / `com.samsung.android.messaging` | Apps de SMS/RCS |
+| `scloud`, `mobileservice`, `spay` | Conta Samsung, backup e Samsung Wallet |
+| `knox.attestation`, `knox.app.networkfilter`, `knox.analytics.uploader`, `knox.securefolder` | Bancos, Samsung Wallet, Pass e Pasta Segura dependem do Knox |
 | `sharelive`, `aware.service` | Quick Share |
-| `forest` | Bem-estar digital; o modo Dormir do Modos e Rotinas depende dele |
-| `app.routines` | Modos e Rotinas |
-| `mimage.photoretouching` | Editor de fotos da Galeria |
-| `themecenter`, `dressroom` | Temas e papéis de parede |
-| `game.gos`, `smartfpsadjuster` | Seguram o calor; num aparelho que já chegou a 63,7 °C, removê-los piora |
+| `projection.gearhead` | Android Auto |
+| `forest`, `app.routines` | Bem-estar digital e Modos e Rotinas |
+| `daemonapp` | Widget e app de Clima da Samsung |
+| `mimage.photoretouching`, `themecenter`, `dressroom` | Editor da Galeria, temas e papéis de parede |
+| `game.gos`, `smartfpsadjuster`, `game.gametools` | Controle térmico e recursos durante jogos |
 
-A lista completa do que saiu está em [`removidos-S22.txt`](removidos-S22.txt).
+A lista completa do que saiu no A52s está em [`removidos-A52s.txt`](removidos-A52s.txt).
 
 ## O que há no repositório
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `Prompt-celular-diagnostico-e-limpeza.txt` | Prompt para um agente diagnosticar e limpar qualquer celular Android, com a referência do S22 no final |
-| `Tutoriais/Passo-a-passo-Galaxy-S22.md` | Todos os comandos usados no S22, na ordem, com o que cada um mostrou e os problemas encontrados |
-| `removidos-S22.txt` | Os pacotes removidos do S22, com a função de cada um |
-| `restaurar-S22.bat` | Desfaz as configurações e reinstala os pacotes de sistema removidos |
+| `Prompt-celular-diagnostico-e-limpeza.txt` | Prompt completo para um agente de IA diagnosticar e limpar qualquer Android via ADB, com referências do S22 e do A52s |
+| `Tutoriais/Passo-a-passo-Galaxy-A52s.md` | Registro técnico detalhado da varredura, diferenças do One UI 6.1 e limpeza do **Galaxy A52s 5G** |
+| `removidos-A52s.txt` | Os 40 pacotes removidos do Galaxy A52s 5G, organizados por função, e o que foi mantido |
+| `restaurar-A52s.bat` | Script Windows para desfazer as configurações e reinstalar os 40 pacotes do Galaxy A52s 5G |
+| `Tutoriais/Passo-a-passo-Galaxy-S22.md` | Estudo de referência original do Galaxy S22 (One UI 8.0), do repositório de origem |
+| `removidos-S22.txt` / `restaurar-S22.bat` | Lista e script de restauração de referência do Galaxy S22 |
+
+*(A pasta local `resultados/` e o binário `platform-tools/` ficam no `.gitignore` de propósito para que nenhum identificador de hardware nem lista pessoal de aplicativos seja publicado no Git.)*
 
 ## Requisitos
 
-- Celular Android com **Depuração USB** ligada.
-- Computador com o [ADB oficial](https://dl.google.com/android/repository/platform-tools-latest-windows.zip). O script `.bat` é para Windows.
+- Celular Android com **Depuração USB** ligada (`Configurações → Sobre o telefone → Informações do software → tocar 7x em Número de compilação`, depois `Configurações → Opções do desenvolvedor → Depuração USB`).
+- Computador com o [ADB oficial (Platform-Tools)](https://dl.google.com/android/repository/platform-tools-latest-windows.zip).
 - Cabo USB de dados.
-- Backup das fotos e conversas antes de remover qualquer coisa.
+- Backup das fotos e conversas em dia antes de qualquer remoção.
 
 ## Passo a passo resumido
 
-Detalhes e saídas em [`Tutoriais/Passo-a-passo-Galaxy-S22.md`](Tutoriais/Passo-a-passo-Galaxy-S22.md).
+Detalhes completos em [`Tutoriais/Passo-a-passo-Galaxy-A52s.md`](Tutoriais/Passo-a-passo-Galaxy-A52s.md).
 
 ```bash
 # Conexão
 adb devices -l
 
-# Segurança (só leitura)
+# Segurança e integridade (somente leitura)
 adb shell getprop ro.build.version.security_patch
 adb shell getprop ro.boot.verifiedbootstate        # green = sistema original
-adb shell pm list packages -i -3 --user 0           # apps e de onde vieram
+adb shell pm list packages -i -3 --user 0           # apps de terceiros e origem
 adb shell settings get secure enabled_accessibility_services
 adb shell settings get secure enabled_notification_listeners
 adb shell appops query-op REQUEST_INSTALL_PACKAGES allow
-adb shell settings get global http_proxy
-adb shell settings get global private_dns_mode
-adb shell dumpsys device_policy
+adb shell dumpsys battery                           # ver mSavedBatteryBsoh / Asoc
 
-# Bateria (Samsung mostra saúde e temperatura máxima aqui)
-adb shell dumpsys battery
-
-# Guardar a lista atual e remover um pacote só do usuário principal
+# Guardar lista atual e remover pacote apenas do usuário principal
 adb shell pm list packages -e --user 0 > antes.txt
 adb shell pm uninstall --user 0 NOME.DO.PACOTE
 
-# DNS com bloqueio de anúncios
+# DNS privado AdGuard + menos rastreio em segundo plano
 adb shell settings put global private_dns_specifier dns.adguard-dns.com
 adb shell settings put global private_dns_mode hostname
-
-# Menos rastreio de localização e menos bateria
 adb shell settings put global wifi_scan_always_enabled 0
 adb shell settings put global ble_scan_always_enabled 0
 
-# Animações mais curtas, cache e compilação
+# Animações, cache e compilação ART
 adb shell settings put global window_animation_scale 0.5
 adb shell settings put global transition_animation_scale 0.5
 adb shell settings put global animator_duration_scale 0.5
@@ -156,57 +163,47 @@ adb shell cmd package compile -m speed-profile -a
 adb reboot
 ```
 
-**Para reverter um pacote:** `adb shell cmd package install-existing NOME.DO.PACOTE`, ou rode `restaurar-S22.bat`.
-
-Não remova o app de SMS, o telefone, a loja de apps, o Google Play Services, o teclado, o Knox nem nada ligado a banco ou carteira digital.
+**Para reverter:** `adb shell cmd package install-existing NOME.DO.PACOTE`, ou execute [`restaurar-A52s.bat`](restaurar-A52s.bat).
 
 ## Ajustes que só você faz no celular
 
-O ADB não alcança estes, ou é mais seguro fazer pela tela:
-
-1. **Proteção da bateria:** Configurações → Bateria → Proteção da bateria → Adaptável ou Máximo (80%).
-2. **ID de publicidade:** Configurações → Google → Todos os serviços → Anúncios → Excluir ID de publicidade.
-3. **Certificados:** Segurança e privacidade → Mais configurações de segurança → Ver certificados de segurança → aba Usuário. Certificado que você não instalou permite ler o seu tráfego.
-4. **Play Protect:** Play Store → foto do perfil → Play Protect → Verificar.
-5. **Câmera:** limpar a lente, conferir a película e, em Apps → Câmera → Armazenamento, Limpar cache.
-6. **Navegador (Brave):** ⋮ → Configurações → Escudos e privacidade → Limpar dados de navegação (Todo o período). Bloqueio de rastreadores em Agressivo, bloqueio de fingerprinting ligado, P3A, ping diário e relatórios de diagnóstico desligados. Não use "Limpar dados" na tela do app, que apaga senhas e favoritos.
-7. **Conta Google:** myactivity.google.com para apagar pesquisas, e desligar Atividade na Web e de apps.
+1. **Proteção da bateria:** `Configurações → Bateria → Proteger bateria` (limita a carga máxima para preservar a vida útil).
+2. **ID de publicidade:** `Configurações → Google → Todos os serviços → Anúncios → Excluir ID de publicidade`.
+3. **Certificados instalados:** `Configurações → Segurança e privacidade → Mais configurações de segurança → Ver certificados de segurança → aba Usuário` (deve estar vazia, salvo certificado digital próprio).
+4. **Play Protect:** `Play Store → ícone do perfil → Play Protect → Verificar`.
+5. **Conta Google:** revisar e pausar histórico de pesquisas em `myactivity.google.com` se desejar menos personalização de anúncios.
 
 ## Usar com um agente de IA
 
-O [`Prompt-celular-diagnostico-e-limpeza.txt`](Prompt-celular-diagnostico-e-limpeza.txt) começa com uma varredura só de leitura, mostra um relatório com as causas prováveis de cada sintoma e só muda algo depois da sua aprovação, item por item. Preencha a parte `DADOS` e cole em um agente com acesso ao terminal do computador ligado ao celular.
-
-O processo foi executado de ponta a ponta só no Galaxy S22.
+O arquivo [`Prompt-celular-diagnostico-e-limpeza.txt`](Prompt-celular-diagnostico-e-limpeza.txt) instrui um agente com acesso ao terminal a fazer primeiro uma varredura 100% de leitura, apresentar um relatório com causas prováveis e pedir sua aprovação item por item antes de alterar qualquer pacote ou configuração.
 
 ## Problemas comuns
 
 | Problema | Solução |
 | --- | --- |
-| `adb devices` vazio, mas o Windows mostra o celular | A Depuração USB está desligada. Ative e aceite o aviso no celular |
+| Erro `O token '&&' não é um separador válido` no Windows PowerShell 5.1 | Comandos com `&&` e `%TEMP%` são para `cmd.exe`. No PowerShell 5.1, use `; if ($?) { ... }` e `$env:TEMP`, ou rode `cmd /c "..."` |
+| `adb devices` mostra `unauthorized` | Desbloqueie a tela do celular, marque *Sempre permitir neste computador* e toque em **Permitir** |
+| Após `adb reboot`, o celular não reconecta ao ADB | Na One UI 6.1, os dados USB ficam bloqueados até o primeiro desbloqueio com PIN após reiniciar. Desbloqueie a tela (e reconecte o cabo se necessário) |
 | `Shell does not have permission to access user 150` | É a Pasta Segura. Use sempre `--user 0` nos comandos `pm` |
-| `DELETE_FAILED_INTERNAL_ERROR` ao remover um app | O app também está na Pasta Segura. Ele sai do usuário principal mesmo assim; confira com `pm list packages --user 0` e apague pela Pasta Segura |
-| `df` ou `du` com caminho `C:/Program Files/Git/...` | O Git Bash converteu o caminho. Rode com `MSYS_NO_PATHCONV=1` |
-| `find /sdcard` não encontra nada | `/sdcard` é um atalho. Use `/storage/emulated/0/` |
-| `bg-dexopt-job` termina com "Job cancelled" | O celular não estava ocioso. Use `cmd package compile -m speed-profile -a` |
-| Tamanhos de `dumpsys diskstats` não mudam após limpar | Os tamanhos por app são recalculados uma vez por dia. Compare o `Data-Free` |
+| Tamanhos por app em `dumpsys diskstats` não mudam na hora | São recalculados diariamente. Compare sempre a linha `Data-Free` |
 | Um app removido fez falta | `adb shell cmd package install-existing NOME.DO.PACOTE` |
-| Apps removidos voltaram | Uma atualização do sistema pode reinstalá-los. Remova de novo |
+| Apps removidos voltaram sozinhos | Atualizações de sistema podem reinstalar pacotes de fábrica; basta remover novamente |
 
 ## Limites
 
-- **ADB não é antivírus.** Ele mostra indícios. Não encontrar nada não prova que o aparelho está limpo.
-- A Pasta Segura e os dados internos dos apps, como histórico de navegação, não podem ser lidos sem root.
-- Este guia não faz root, não desbloqueia o bootloader e não grava ROM.
-- Se houver app malicioso confirmado ou os sinais voltarem: troque as senhas **a partir de outro aparelho**, ative verificação em duas etapas, faça backup e considere restaurar o celular para o padrão de fábrica.
+- **ADB não é antivírus:** ele mostra indícios objetivos, mas não prova que o aparelho está livre de ameaças.
+- A Pasta Segura e os dados internos dos apps não podem ser lidos sem root.
+- Este projeto não faz root, não desbloqueia bootloader e não altera a ROM original.
 
-## Fontes
+## Fontes e créditos
 
-- [ADB, documentação oficial do Android](https://developer.android.com/tools/adb)
-- [Configuração do ART e filtros de compilação](https://source.android.com/docs/core/runtime/configure)
-- [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation), lista pública usada para identificar pacotes
+- [**Aka-Weiss/Tirando-defeito-programado-do-celular**](https://github.com/Aka-Weiss/Tirando-defeito-programado-do-celular) — repositório original de **Weslei Martins** (prompt, metodologia e estudo de caso no Galaxy S22) do qual este projeto foi derivado
+- [cavaleiro-ai/Tirando-defeito-programado-dos-tablets](https://github.com/cavaleiro-ai/Tirando-defeito-programado-dos-tablets) — inspiração inicial voltada a tablets
+- [ADB — documentação oficial do Android](https://developer.android.com/tools/adb)
+- [Configuração do ART e filtros de compilação (`speed-profile`)](https://source.android.com/docs/core/runtime/configure)
+- [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) — base pública de consulta de pacotes
 - [AdGuard DNS](https://adguard-dns.io/)
-- [Projeto original para tablets](https://github.com/cavaleiro-ai/Tirando-defeito-programado-dos-tablets)
 
-## Licença
+## Licença (MIT)
 
-[MIT](LICENSE). Você pode usar, copiar e adaptar o guia, o prompt e os scripts, desde que mantenha o aviso de autoria. Não há garantia: confira cada pacote no seu aparelho antes de remover. O ADB, o AdGuard DNS e o Universal Android Debloater são projetos independentes, com licenças próprias.
+Distribuído sob a licença [MIT](LICENSE), mantendo o aviso de autoria original de **Weslei Martins** conforme exigido pela licença e licenciando sob os mesmos termos as adaptações para o Galaxy A52s 5G. Você pode usar, copiar, modificar e redistribuir livremente, desde que preserve os avisos de copyright e a licença. Não há garantia: confira cada pacote no seu próprio aparelho antes de remover.

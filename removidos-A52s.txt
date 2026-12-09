@@ -1,0 +1,70 @@
+PACOTES REMOVIDOS DE UM SAMSUNG GALAXY A52s 5G (SM-A528B, One UI 6.1, Android 14) EM 08/12/2026
+Celular com chip, conta Google, conta Samsung, Samsung Wallet, Pasta Segura, Modos e Rotinas e Android Auto.
+Baseado na metodologia de https://github.com/Aka-Weiss/Tirando-defeito-programado-do-celular
+Confira cada pacote no seu aparelho antes de remover. Todos voltam com:
+adb shell cmd package install-existing PACOTE
+
+PRIVACIDADE, ANUNCIOS E TELEMETRIA
+com.facebook.appmanager                          Instalador/atualizador da Meta de fabrica
+com.facebook.services                            Servicos da Meta de fabrica
+com.facebook.system                              Gerenciador da Meta de fabrica
+com.dti.samsung                                  Digital Turbine (sugestao/instalacao de apps patrocinados)
+com.samsung.android.rubin.app                    Customization Service (perfil de habitos/locais para sugestoes e anuncios)
+com.samsung.android.dqagent                      Device Quality Agent (telemetria Samsung)
+com.sec.android.diagmonagent                     DiagMonAgent (diagnostico e envio de dados de uso)
+com.samsung.android.ipsgeofence                  Samsung Visit In (geofence de localizacao para marketing)
+
+FUNCOES NAO USADAS
+com.samsung.android.smartsuggestions             Sugestoes inteligentes da Samsung (~111 MB de RAM em 2o plano)
+com.microsoft.appmanager                         Vincular ao Windows (Microsoft)
+com.samsung.android.bixby.agent                  Bixby Voice
+com.samsung.android.bixby.wakeup                 Despertar por voz "Hi Bixby"
+com.samsung.android.app.settings.bixby           Atalho de configuracoes Bixby
+com.samsung.android.app.appsedge                 Painel Edge de aplicativos
+com.samsung.android.app.taskedge                 Painel Edge de tarefas
+com.samsung.android.app.clipboardedge            Painel Edge da area de transferencia
+com.samsung.android.service.peoplestripe         Painel Edge de contatos
+com.samsung.android.smartmirroring               Smart View (espelhar tela na TV)
+com.samsung.android.allshare.service.mediashare  Compartilhamento de midia do Smart View
+com.samsung.android.mdx.kit                      Continuidade com outros aparelhos Galaxy
+com.samsung.android.app.watchmanagerstub         Atalho instalador do Galaxy Wearable
+com.samsung.android.game.gamehome                Game Launcher (central de jogos; game.gos mantido)
+com.google.android.apps.tachyon                  Google Meet pre-instalado
+com.samsung.android.kidsinstaller                Instalador do Modo Infantil (Samsung Kids)
+com.samsung.android.app.parentalcare             Controle parental Samsung
+com.samsung.android.smartswitchassistant         Assistente auxiliar do Smart Switch
+com.sec.android.easyMover.Agent                  Agente auxiliar do Smart Switch
+com.samsung.storyservice                         Historias automaticas da Galeria Samsung
+com.samsung.android.widget.pictureframe          Widget de porta-retrato da tela inicial
+
+VOZES DE SINTESE DE FALA (TTS) ESTRANGEIRAS NAO USADAS (mantidos Portugues-BR e Ingles)
+com.samsung.SMT.lang_de_de_f00                   Voz TTS offline em alemao
+com.samsung.SMT.lang_es_es_f00                   Voz TTS offline em espanhol (Espanha)
+com.samsung.SMT.lang_es_mx_f00                   Voz TTS offline em espanhol (Mexico)
+com.samsung.SMT.lang_es_us_f00                   Voz TTS offline em espanhol (EUA)
+com.samsung.SMT.lang_fr_fr_f00                   Voz TTS offline em frances
+com.samsung.SMT.lang_hi_in_f00                   Voz TTS offline em hindi
+com.samsung.SMT.lang_it_it_f00                   Voz TTS offline em italiano
+com.samsung.SMT.lang_pl_pl_f00                   Voz TTS offline em polones
+com.samsung.SMT.lang_ru_ru_f00                   Voz TTS offline em russo
+com.samsung.SMT.lang_th_th_f00                   Voz TTS offline em tailandes
+com.samsung.SMT.lang_vi_vn_f00                   Voz TTS offline em vietnamita
+
+AJUSTES (nao sao pacotes)
+- Paineis Edge desligados (settings put secure edge_enable 0)
+- DNS privado com bloqueio de anuncios/rastreadores: dns.adguard-dns.com (modo hostname)
+- Busca de Wi-Fi e Bluetooth em segundo plano desligadas (wifi_scan_always_enabled 0 / ble_scan_always_enabled 0)
+- Animacoes em 0.5 (window, transition, animator)
+- Permissao de instalar APKs (REQUEST_INSTALL_PACKAGES) revogada de navegadores (Opera, Chrome) e WhatsApp
+- Permissao de sobreposicao de tela (SYSTEM_ALERT_WINDOW) revogada de app de operadora
+- Cache limpo com pm trim-caches 999G e apps compilados com cmd package compile -m speed-profile -a
+
+MANTIDOS DE PROPOSITO NESTE APARELHO
+- Sistema, chamadas, SMS e conectividade: dialer, google.android.apps.messaging, samsung.android.messaging,
+  honeyboard (teclado), projection.gearhead (Android Auto), sharelive e aware.service (Quick Share).
+- Seguranca, conta e pagamentos: scloud, mobileservice, spay/spayfw (Samsung Wallet), samsungpass,
+  knox.securefolder, knox.attestation, knox.app.networkfilter, knox.analytics.uploader, bbcagent, fmm.
+- Recursos escolhidos pelo dono: app.routines e forest (Modos e Rotinas / Bem-estar digital),
+  daemonapp (Clima Samsung), dynamiclock (Tela de bloqueio dinamica), stickercenter e autodoodle.service.
+- Controle termico, jogos e notificacoes do One UI 6.1: game.gos, smartfpsadjuster, game.gametools e
+  app.cocktailbarservice (necessario para Iluminacao Edge de notificacoes no One UI 6.1).
